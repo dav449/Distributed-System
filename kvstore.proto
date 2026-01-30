@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package kvstore;
+
+// Định nghĩa dịch vụ (Service)
+service KeyValueStore {
+  // --- CLIENT API ---
+  // Khách hàng thêm hàng vào giỏ (hoặc Node này forward cho Node khác)
+  rpc Put (PutRequest) returns (PutResponse);
+  
+  // Khách hàng xem giỏ hàng
+  rpc Get (GetRequest) returns (GetResponse);
+
+  // --- INTERNAL API (Các Node gọi nhau) ---
+  
+  // Sao lưu dữ liệu sang Node kế tiếp (Replication)
+  rpc Replicate (PutRequest) returns (PutResponse);
+
+  // Kiểm tra sức khỏe (Heartbeat)
+  rpc Ping (Empty) returns (Empty);
+
+  // Xin lại dữ liệu khi Node vừa khởi động lại (Recovery)
+  rpc RequestSnapshot (SnapshotRequest) returns (SnapshotResponse);
+}
+
+// --- ĐỊNH NGHĨA CÁC GÓI TIN (MESSAGES) ---
+
+message PutRequest {
+  string key = 1;   // Ví dụ: "cart:user_123"
+  string value = 2; // Ví dụ: '{"items": [...]}' (JSON string)
+}
+
+message PutResponse {
+  bool success = 1;
+  string message = 2; // Ví dụ: "Success (Saved on Node 1 & Replicated to Node 2)"
+}
+
+message GetRequest {
+  string key = 1;
+}
+
+message GetResponse {
+  string value = 1;
+  bool found = 2;
+  string node_id = 3; // Để biết Node nào đã trả lời (Demo cho dễ)
+}
+
+message SnapshotRequest {
+  int32 node_id = 1; // "Tôi là Node X, hãy gửi dữ liệu cho tôi"
+}
+
+message SnapshotResponse {
+  // Truyền cả một cục dữ liệu (Map)
+  map<string, string> data = 1; 
+}
+
+message Empty {}
