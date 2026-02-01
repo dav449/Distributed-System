@@ -45,6 +45,11 @@ class KeyValueStoreStub(object):
                 request_serializer=kvstore__pb2.GetRequest.SerializeToString,
                 response_deserializer=kvstore__pb2.GetResponse.FromString,
                 _registered_method=True)
+        self.Delete = channel.unary_unary(
+                '/kvstore.KeyValueStore/Delete',
+                request_serializer=kvstore__pb2.GetRequest.SerializeToString,
+                response_deserializer=kvstore__pb2.StatusResponse.FromString,
+                _registered_method=True)
         self.Replicate = channel.unary_unary(
                 '/kvstore.KeyValueStore/Replicate',
                 request_serializer=kvstore__pb2.PutRequest.SerializeToString,
@@ -68,38 +73,38 @@ class KeyValueStoreServicer(object):
 
     def Put(self, request, context):
         """--- CLIENT API ---
-        Khách hàng thêm hàng vào giỏ (hoặc Node này forward cho Node khác)
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
     def Get(self, request, context):
-        """Khách hàng xem giỏ hàng
-        """
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Delete(self, request, context):
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
     def Replicate(self, request, context):
-        """--- INTERNAL API (Các Node gọi nhau) ---
-
-        Sao lưu dữ liệu sang Node kế tiếp (Replication)
+        """--- INTERNAL API ---
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
     def Ping(self, request, context):
-        """Kiểm tra sức khỏe (Heartbeat)
-        """
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
     def RequestSnapshot(self, request, context):
-        """Xin lại dữ liệu khi Node vừa khởi động lại (Recovery)
-        """
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -116,6 +121,11 @@ def add_KeyValueStoreServicer_to_server(servicer, server):
                     servicer.Get,
                     request_deserializer=kvstore__pb2.GetRequest.FromString,
                     response_serializer=kvstore__pb2.GetResponse.SerializeToString,
+            ),
+            'Delete': grpc.unary_unary_rpc_method_handler(
+                    servicer.Delete,
+                    request_deserializer=kvstore__pb2.GetRequest.FromString,
+                    response_serializer=kvstore__pb2.StatusResponse.SerializeToString,
             ),
             'Replicate': grpc.unary_unary_rpc_method_handler(
                     servicer.Replicate,
@@ -188,6 +198,33 @@ class KeyValueStore(object):
             '/kvstore.KeyValueStore/Get',
             kvstore__pb2.GetRequest.SerializeToString,
             kvstore__pb2.GetResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Delete(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/kvstore.KeyValueStore/Delete',
+            kvstore__pb2.GetRequest.SerializeToString,
+            kvstore__pb2.StatusResponse.FromString,
             options,
             channel_credentials,
             insecure,

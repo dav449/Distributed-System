@@ -5,34 +5,26 @@ package kvstore;
 // Định nghĩa dịch vụ (Service)
 service KeyValueStore {
   // --- CLIENT API ---
-  // Khách hàng thêm hàng vào giỏ (hoặc Node này forward cho Node khác)
   rpc Put (PutRequest) returns (PutResponse);
-  
-  // Khách hàng xem giỏ hàng
   rpc Get (GetRequest) returns (GetResponse);
+  rpc Delete (GetRequest) returns (StatusResponse);
 
-  // --- INTERNAL API (Các Node gọi nhau) ---
-  
-  // Sao lưu dữ liệu sang Node kế tiếp (Replication)
+  // --- INTERNAL API ---
   rpc Replicate (PutRequest) returns (PutResponse);
-
-  // Kiểm tra sức khỏe (Heartbeat)
   rpc Ping (Empty) returns (Empty);
-
-  // Xin lại dữ liệu khi Node vừa khởi động lại (Recovery)
   rpc RequestSnapshot (SnapshotRequest) returns (SnapshotResponse);
 }
 
-// --- ĐỊNH NGHĨA CÁC GÓI TIN (MESSAGES) ---
+// --- MESSAGES ---
 
 message PutRequest {
-  string key = 1;   // Ví dụ: "cart:user_123"
-  string value = 2; // Ví dụ: '{"items": [...]}' (JSON string)
+  string key = 1;
+  string value = 2;
 }
 
 message PutResponse {
   bool success = 1;
-  string message = 2; // Ví dụ: "Success (Saved on Node 1 & Replicated to Node 2)"
+  string message = 2;
 }
 
 message GetRequest {
@@ -42,16 +34,20 @@ message GetRequest {
 message GetResponse {
   string value = 1;
   bool found = 2;
-  string node_id = 3; // Để biết Node nào đã trả lời (Demo cho dễ)
+  string node_id = 3;
 }
 
 message SnapshotRequest {
-  int32 node_id = 1; // "Tôi là Node X, hãy gửi dữ liệu cho tôi"
+  int32 node_id = 1;
 }
 
 message SnapshotResponse {
-  // Truyền cả một cục dữ liệu (Map)
-  map<string, string> data = 1; 
+  map<string, string> data = 1;
+}
+
+message StatusResponse {
+  bool success = 1;
+  string message = 2;
 }
 
 message Empty {}

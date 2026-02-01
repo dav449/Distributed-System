@@ -46,6 +46,18 @@ def get_data(key):
             return response.found, response.value, response.node_id
     except grpc.RpcError as e:
         return False, f"Lỗi: {e.details()}", None
+def delete_data(key):
+    target = NODES[selected_node_id]
+    try:
+        with grpc.insecure_channel(target) as channel:
+            stub = kvstore_pb2_grpc.KeyValueStoreStub(channel)
+            response = stub.Delete(
+                kvstore_pb2.GetRequest(key=key)
+            )
+            return response.success, response.message
+    except grpc.RpcError as e:
+        return False, f"Lỗi khi DELETE: {e.details()}"
+
 
 # --- GIAO DIỆN CHÍNH ---
 
@@ -88,6 +100,24 @@ with col2:
             st.json(json.loads(val)) # Hiển thị JSON đẹp
         else:
             st.warning("Không tìm thấy giỏ hàng của User này.")
+    st.subheader("3. Xóa Giỏ hàng (DELETE)")
+
+    delete_user_id = st.text_input(
+        "Nhập User ID để xóa",
+        value="user_123",
+        key="delete_user_id"
+    )
+
+    if st.button("❌ Xóa giỏ hàng"):
+        if delete_user_id.strip() == "":
+            st.warning("Vui lòng nhập User ID cần xóa.")
+        else:
+            success, msg = delete_data(delete_user_id)
+            if success:
+                st.success(f"✅ {msg}")
+            else:
+                st.error(f"❌ {msg}")
+
 
 st.divider()
 st.markdown("""

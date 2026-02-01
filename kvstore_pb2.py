@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\rkvstore.proto\x12\x07kvstore\"(\n\nPutRequest\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\r\n\x05value\x18\x02 \x01(\t\"/\n\x0bPutResponse\x12\x0f\n\x07success\x18\x01 \x01(\x08\x12\x0f\n\x07message\x18\x02 \x01(\t\"\x19\n\nGetRequest\x12\x0b\n\x03key\x18\x01 \x01(\t\"<\n\x0bGetResponse\x12\r\n\x05value\x18\x01 \x01(\t\x12\r\n\x05\x66ound\x18\x02 \x01(\x08\x12\x0f\n\x07node_id\x18\x03 \x01(\t\"\"\n\x0fSnapshotRequest\x12\x0f\n\x07node_id\x18\x01 \x01(\x05\"r\n\x10SnapshotResponse\x12\x31\n\x04\x64\x61ta\x18\x01 \x03(\x0b\x32#.kvstore.SnapshotResponse.DataEntry\x1a+\n\tDataEntry\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\r\n\x05value\x18\x02 \x01(\t:\x02\x38\x01\"\x07\n\x05\x45mpty2\x9b\x02\n\rKeyValueStore\x12\x30\n\x03Put\x12\x13.kvstore.PutRequest\x1a\x14.kvstore.PutResponse\x12\x30\n\x03Get\x12\x13.kvstore.GetRequest\x1a\x14.kvstore.GetResponse\x12\x36\n\tReplicate\x12\x13.kvstore.PutRequest\x1a\x14.kvstore.PutResponse\x12&\n\x04Ping\x12\x0e.kvstore.Empty\x1a\x0e.kvstore.Empty\x12\x46\n\x0fRequestSnapshot\x12\x18.kvstore.SnapshotRequest\x1a\x19.kvstore.SnapshotResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\rkvstore.proto\x12\x07kvstore\"(\n\nPutRequest\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\r\n\x05value\x18\x02 \x01(\t\"/\n\x0bPutResponse\x12\x0f\n\x07success\x18\x01 \x01(\x08\x12\x0f\n\x07message\x18\x02 \x01(\t\"\x19\n\nGetRequest\x12\x0b\n\x03key\x18\x01 \x01(\t\"<\n\x0bGetResponse\x12\r\n\x05value\x18\x01 \x01(\t\x12\r\n\x05\x66ound\x18\x02 \x01(\x08\x12\x0f\n\x07node_id\x18\x03 \x01(\t\"\"\n\x0fSnapshotRequest\x12\x0f\n\x07node_id\x18\x01 \x01(\x05\"r\n\x10SnapshotResponse\x12\x31\n\x04\x64\x61ta\x18\x01 \x03(\x0b\x32#.kvstore.SnapshotResponse.DataEntry\x1a+\n\tDataEntry\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\r\n\x05value\x18\x02 \x01(\t:\x02\x38\x01\"2\n\x0eStatusResponse\x12\x0f\n\x07success\x18\x01 \x01(\x08\x12\x0f\n\x07message\x18\x02 \x01(\t\"\x07\n\x05\x45mpty2\xd3\x02\n\rKeyValueStore\x12\x30\n\x03Put\x12\x13.kvstore.PutRequest\x1a\x14.kvstore.PutResponse\x12\x30\n\x03Get\x12\x13.kvstore.GetRequest\x1a\x14.kvstore.GetResponse\x12\x36\n\x06\x44\x65lete\x12\x13.kvstore.GetRequest\x1a\x17.kvstore.StatusResponse\x12\x36\n\tReplicate\x12\x13.kvstore.PutRequest\x1a\x14.kvstore.PutResponse\x12&\n\x04Ping\x12\x0e.kvstore.Empty\x1a\x0e.kvstore.Empty\x12\x46\n\x0fRequestSnapshot\x12\x18.kvstore.SnapshotRequest\x1a\x19.kvstore.SnapshotResponseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -47,8 +47,10 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_SNAPSHOTRESPONSE']._serialized_end=356
   _globals['_SNAPSHOTRESPONSE_DATAENTRY']._serialized_start=313
   _globals['_SNAPSHOTRESPONSE_DATAENTRY']._serialized_end=356
-  _globals['_EMPTY']._serialized_start=358
-  _globals['_EMPTY']._serialized_end=365
-  _globals['_KEYVALUESTORE']._serialized_start=368
-  _globals['_KEYVALUESTORE']._serialized_end=651
+  _globals['_STATUSRESPONSE']._serialized_start=358
+  _globals['_STATUSRESPONSE']._serialized_end=408
+  _globals['_EMPTY']._serialized_start=410
+  _globals['_EMPTY']._serialized_end=417
+  _globals['_KEYVALUESTORE']._serialized_start=420
+  _globals['_KEYVALUESTORE']._serialized_end=759
 # @@protoc_insertion_point(module_scope)

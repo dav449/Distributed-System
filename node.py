@@ -47,18 +47,75 @@ class NodeService(kvstore_pb2_grpc.KeyValueStoreServicer):
 
     def Get(self, request, context):
         key = request.key
-        target_node = get_node_id_for_key(key)
+        target = get_node_id_for_key(key)
+        backup = (target + 1) % 3
 
         # 1. Tìm trong kho (Ưu tiên số 1) - Phục vụ cả Primary lẫn Backup data
         if key in self.store:
-            print(f"[GET-LOCAL] Tìm thấy key '{key}'")
-            return kvstore_pb2.GetResponse(value=self.store[key], found=True, node_id=str(self.node_id))
+            return kvstore_pb2.GetResponse(
+                value=self.store[key],
+                found=True,
+                node_id=str(self.node_id)
+        )
         
         # 2. Nếu không có, forward sang Primary
-        if target_node != self.node_id:
-            return self.forward_get_request(target_node, key)
+        if self.node_id != target:
+            try:
+                with grpc.insecure_channel(NODES[target]) as channel:
+                    stub = kvstore_pb2_grpc.KeyValueStoreStub(channel)
+                    return stub.Get(request, timeout=1)
+            except:
+                    pass
+                    
+        # 3. Hỏi backup
+        try:
+            with grpc.insecure_channel(NODES[backup]) as channel:
+                stub = kvstore_pb2_grpc.KeyValueStoreStub(channel)
+                return stub.Get(request, timeout=1)
+        except:
+                    pass
+                    
+        # 4. Không có
+        return kvstore_pb2.GetResponse(found=False)
+    def Delete(self, request, context):
+        key = request.key
+        target_node = get_node_id_for_key(key)
 
-        return kvstore_pb2.GetResponse(found=False, node_id=str(self.node_id))
+        if target_node != self.node_id:
+            try:
+                with grpc.insecure_channel(NODES[target_node]) as channel:
+                    stub = kvstore_pb2_grpc.KeyValueStoreStub(channel)
+                    return stub.Delete(request)
+            except:
+                return kvstore_pb2.StatusResponse(
+                     success=False,
+                     message="Primary node unreachable"
+                )
+        # Nếu tôi là primary → xóa dữ liệu
+        if key in self.store:
+            del self.store[key]
+
+
+            backup_node = (self.node_id + 1) % 3
+            try:
+                with grpc.insecure_channel(NODES[backup_node]) as channel:
+                    stub = kvstore_pb2_grpc.KeyValueStoreStub(channel)
+                    stub.Delete(request)
+            except:
+                pass
+            return kvstore_pb2.StatusResponse(
+                 success=True,
+                 message="Key deleted"
+            )
+        return kvstore_pb2.StatusResponse(
+            success=False,
+            message="Key not found"
+        
+    )
+                 
+
+
+   
 
     # --- 2. INTERNAL API (REPLICATION & RECOVERY) ---
     
